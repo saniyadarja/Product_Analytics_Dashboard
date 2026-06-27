@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Product Analytics Dashboard — Product Dashboard</title>
+  <link rel="stylesheet" href="style.css"/>
+</head>
+<body>
+
+  <!-- ── TOP BAR ── -->
+  <div class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        <span class="brand-icon">📊</span>
+        <span class="brand-name">Product Analytics Dashboard</span>
+      </div>
+
+      <div class="search-wrap">
+        <select id="searchCategory" class="search-cat">
+          <option value="all">All</option>
+        </select>
+        <input type="text" id="searchInput" class="search-input" placeholder="Search products, brands and more..." />
+        <button class="search-btn">🔍</button>
+      </div>
+
+      <div class="topbar-links">
+        <span>Hello, Saniya</span>
+        <span id="dashboardCount" class="dashboard-link">📊 Dashboard <b id="dashboardNum">0</b></span>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── NAV BAR ── -->
+  <nav class="navbar">
+    <div class="navbar-inner">
+      <button class="nav-btn active" data-sort="default">All Products</button>
+      <button class="nav-btn" data-sort="price-asc">Price: Low to High</button>
+      <button class="nav-btn" data-sort="price-desc">Price: High to Low</button>
+      <button class="nav-btn" data-sort="rating">Top Rated</button>
+      <button class="nav-btn" data-sort="discount">Best Discount</button>
+      <button id="refreshBtn" class="nav-refresh">↻ Refresh</button>
+    </div>
+  </nav>
+
+  <!-- ── STATS BANNER ── -->
+  <div class="stats-banner">
+    <div class="stat"><span class="stat-num" id="totalProducts">—</span><span class="stat-lbl">Products</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num" id="totalCategories">—</span><span class="stat-lbl">Categories</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num" id="avgPrice">—</span><span class="stat-lbl">Avg Price</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num" id="avgRating">—</span><span class="stat-lbl">Avg Rating</span></div>
+    <div class="stat-div"></div>
+    <div class="stat"><span class="stat-num" id="avgDiscount">—</span><span class="stat-lbl">Avg Discount</span></div>
+  </div>
+
+  <!-- ── MAIN LAYOUT ── -->
+  <div class="layout">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div class="sidebar-section">
+        <h4>Category</h4>
+        <div id="categoryList" class="cat-list"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Min Rating</h4>
+        <div class="rating-filters">
+          <label><input type="radio" name="rating" value="0" checked/> All</label>
+          <label><input type="radio" name="rating" value="4.5"/> ★ 4.5 & above</label>
+          <label><input type="radio" name="rating" value="4"/> ★ 4.0 & above</label>
+          <label><input type="radio" name="rating" value="3"/> ★ 3.0 & above</label>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Price Range</h4>
+        <div class="price-range">
+          <input type="range" id="priceRange" min="0" max="2000" value="2000" step="10"/>
+          <div class="price-label">Up to $<span id="priceVal">2000</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <h4>Discount</h4>
+        <div class="rating-filters">
+          <label><input type="radio" name="discount" value="0" checked/> All</label>
+          <label><input type="radio" name="discount" value="10"/> 10% or more</label>
+          <label><input type="radio" name="discount" value="20"/> 20% or more</label>
+          <label><input type="radio" name="discount" value="30"/> 30% or more</label>
+        </div>
+      </div>
+    </aside>
+
+    <!-- CONTENT -->
+    <div class="content">
+
+      <!-- Result bar -->
+      <div class="result-bar">
+        <span id="resultCount">Showing all products</span>
+        <span id="pageInfo"></span>
+      </div>
+
+      <!-- LOADING -->
+      <div id="loadingState" class="state-box">
+        <div class="amazon-loader">
+          <div class="loader-ring"></div>
+          <div class="loader-ring"></div>
+          <div class="loader-ring"></div>
+        </div>
+        <p>Loading products...</p>
+      </div>
+
+      <!-- ERROR -->
+      <div id="errorState" class="state-box hidden">
+        <div class="state-icon">⚠️</div>
+        <p>Oops! Something went wrong.</p>
+        <button id="retryBtn" class="retry-btn">Retry</button>
+      </div>
+
+      <!-- EMPTY -->
+      <div id="emptyState" class="state-box hidden">
+        <div class="state-icon">🔍</div>
+        <p>No products found for your search.</p>
+        <button onclick="clearFilters()" class="retry-btn">Clear Filters</button>
+      </div>
+
+      <!-- GRID -->
+      <div id="productGrid" class="product-grid hidden"></div>
+
+      <!-- PAGINATION -->
+      <div id="pagination" class="pagination hidden"></div>
+
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="footer">
+    <div class="footer-inner">
+      <div class="footer-col">
+        <h5>About Product Analytics Dashboard</h5>
+        <p>Task 13 — Toy Dashboard Project</p>
+        <p>Kumpati Saniya Darja</p>
+      </div>
+      <div class="footer-col">
+        <h5>Data Source</h5>
+        <p>DummyJSON API</p>
+        <p>100+ Products across 20+ Categories</p>
+      </div>
+      <div class="footer-col">
+        <h5>Features</h5>
+        <p>API Integration · Search · Filter</p>
+        <p>Sort · Pagination · Responsive</p>
+      </div>
+    </div>
+    <div class="footer-bottom">© 2026 Product Analytics Dashboard Dashboard — Internship Task 13</div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
